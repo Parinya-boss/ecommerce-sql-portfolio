@@ -1,26 +1,26 @@
-# E-Commerce SQL Reporting & Data Troubleshooting
+# การทำรายงานและตรวจสอบปัญหาข้อมูลร้านค้าออนไลน์ด้วย SQL
 
-A small MySQL-oriented learning portfolio for business reporting and application-support investigations. It extends the four-table e-commerce schema used in SQL lessons, using synthetic customers, products, orders and order lines. It is not a production application or a real support engagement.
+โปรเจกต์ฝึกใช้ MySQL สำหรับทำรายงานธุรกิจและตรวจสอบปัญหาข้อมูลในงานสนับสนุนแอปพลิเคชัน ต่อยอดจากฐานข้อมูลร้านค้าออนไลน์ 4 ตารางในบทเรียน SQL โดยใช้ข้อมูลจำลองของลูกค้า สินค้า คำสั่งซื้อ และรายการสินค้าในคำสั่งซื้อ ทั้งหมดเป็นแบบฝึกหัดในสภาพแวดล้อมทดสอบ
 
-**Project status:** AI-assisted starter / reference implementation. The learner previously practised related JOIN, aggregation and subquery exercises; this expanded dataset, scripts, tests and documentation were generated with AI assistance. Independent review, execution on the learner's MySQL installation and explanation of the new scenarios are pending. Do not interpret this repository as evidence that the learner independently authored or validated every query.
+**สถานะโปรเจกต์** — เจ้าของผลงานเคยฝึกใช้ `JOIN` การสรุปข้อมูล และคำสั่งย่อย (subquery) ในบทเรียนที่เกี่ยวข้อง ชุดข้อมูลฉบับขยาย สคริปต์ ชุดทดสอบ และเอกสารในโปรเจกต์นี้จัดทำโดยมี AI ช่วย เจ้าของผลงานยังอยู่ระหว่างทบทวนคำสั่งด้วยตนเอง ทดลองรันบน MySQL ที่ติดตั้งไว้ และฝึกอธิบายแต่ละกรณีจำลอง
 
-## Scope
+## ขอบเขตโปรเจกต์
 
-- 4 relational tables with primary and foreign keys; two customers deliberately share a name to test grouping by ID.
-- 8 reporting queries using joins, aggregation, HAVING, scalar and multi-row subqueries, NOT EXISTS, correlated subqueries and derived tables.
-- 5 simulated support scenarios (6 read-only queries) with evidence, possible causes and escalation notes.
-- Baseline: 6 customers, 8 products, 7 orders and 11 line items. Optional incident seed adds 4 orders and 5 lines and changes one stock value.
+- ตารางเชิงสัมพันธ์ 4 ตาราง ใช้คีย์หลัก (Primary Key) และคีย์นอก (Foreign Key) โดยกำหนดให้ลูกค้า 2 คนมีชื่อเดียวกันเพื่อทดสอบการจัดกลุ่มด้วยรหัสลูกค้า
+- คำสั่ง SQL สำหรับทำรายงาน 8 รายการ ครอบคลุมการเชื่อมตารางด้วย `JOIN` การสรุปข้อมูล `HAVING` คำสั่งย่อยที่คืนค่าเดียวหรือหลายแถว `NOT EXISTS` คำสั่งย่อยที่อ้างอิงคำสั่งหลัก (correlated subquery) และตารางที่ได้จากคำสั่งย่อย (derived table)
+- กรณีจำลองการตรวจสอบปัญหา 5 กรณี ใช้คำสั่ง SQL แบบอ่านอย่างเดียว 6 รายการ พร้อมบันทึกหลักฐาน สาเหตุที่เป็นไปได้ และแนวทางส่งต่อปัญหา
+- ชุดข้อมูลปกติมีลูกค้า 6 คน สินค้า 8 รายการ คำสั่งซื้อ 7 รายการ และรายการสินค้าในคำสั่งซื้อ 11 แถว สคริปต์จำลองปัญหาจะเพิ่มคำสั่งซื้อ 4 รายการและรายการสินค้า 5 แถว พร้อมเปลี่ยนจำนวนคงเหลือของสินค้า 1 รายการ
 
-## Run locally (MySQL 8.x)
+## วิธีทดลองรันบน MySQL 8.x
 
-Use an account permitted to create a **dedicated test database**. Do not use a production server. SQL targets MySQL 8.x; exact MySQL/MariaDB runtime compatibility is pending local verification.
+ใช้บัญชีที่มีสิทธิ์สร้าง **ฐานข้อมูลทดสอบแยกต่างหาก** และรันบนเซิร์ฟเวอร์สำหรับทดสอบ สคริปต์เขียนสำหรับ MySQL 8.x ส่วนความเข้ากันได้ของแต่ละเวอร์ชันของ MySQL และ MariaDB ยังอยู่ระหว่างตรวจสอบ
 
-1. Import `setup.sql` in phpMyAdmin / MySQL Workbench, **or** execute `database/01_create_tables.sql` and `database/02_seed_baseline.sql` in order. Do not run both setup methods. The scripts intentionally fail on an existing populated schema rather than silently overwriting it; no DROP is included. If `ecommerce_sql_lab` already exists, choose a fresh schema name consistently in all scripts or inspect it before proceeding.
-2. Run the SQL files under `reports/` individually and compare with `examples/baseline/`. Run troubleshooting queries on the baseline first; only unsold products should appear.
-3. Run `database/03_seed_incidents.sql` once, in the dedicated lab only. Run the queries under `troubleshooting/` again and compare with `examples/incidents/` and [incident notes](docs/incident_report.md).
-4. Optional: run `database/04_reset_incidents.sql` to remove the known incident fixtures and restore the stock value. This reset assumes no unrelated edits to the fixture IDs.
+1. นำเข้า `setup.sql` ผ่าน phpMyAdmin หรือ MySQL Workbench หรือเลือกใช้วิธีแยกไฟล์โดยรัน `database/01_create_tables.sql` ตามด้วย `database/02_seed_baseline.sql` ให้เลือกเพียงวิธีเดียว สคริปต์ไม่มีคำสั่ง `DROP` และจะเกิดข้อผิดพลาดเมื่อสร้างตารางที่มีอยู่แล้ว หากมีฐานข้อมูล `ecommerce_sql_lab` อยู่ ให้ตรวจสอบก่อนดำเนินการ หรือใช้ชื่อฐานข้อมูลทดสอบใหม่ให้ตรงกันในทุกสคริปต์
+2. รันไฟล์ SQL ใน `reports/` ทีละไฟล์ แล้วเปรียบเทียบกับ `examples/baseline/` จากนั้นรันคำสั่งใน `troubleshooting/` กับชุดข้อมูลปกติ ผลที่พบควรมีเพียงสินค้าที่ไม่เคยปรากฏในคำสั่งซื้อ
+3. รัน `database/03_seed_incidents.sql` หนึ่งครั้งในฐานข้อมูลทดสอบ จากนั้นรันคำสั่งใน `troubleshooting/` อีกครั้ง แล้วเปรียบเทียบกับ `examples/incidents/` และ [บันทึกกรณีจำลอง](docs/incident_report.md)
+4. หากต้องการกลับไปใช้ข้อมูลปกติ ให้รัน `database/04_reset_incidents.sql` เพื่อลบข้อมูลที่เพิ่มสำหรับกรณีจำลองและคืนค่าจำนวนสินค้าคงเหลือ สคริปต์นี้ใช้ได้เมื่อแถวที่มีรหัสตรงกับข้อมูลจำลองยังไม่มีการแก้ไขอื่น
 
-CLI alternative (replace username; password is prompted):
+หากใช้ MySQL ผ่านบรรทัดคำสั่ง ให้แทน `YOUR_USER` ด้วยชื่อบัญชีของคุณ ระบบจะถามรหัสผ่านเมื่อรันแต่ละคำสั่ง
 
 ```sh
 mysql -u YOUR_USER -p < setup.sql
@@ -29,40 +29,42 @@ mysql -u YOUR_USER -p < database/03_seed_incidents.sql
 mysql -u YOUR_USER -p < troubleshooting/02a_total_mismatch.sql
 ```
 
-The scripts use lowercase table names consistently. In phpMyAdmin, if database creation is restricted, create an allowed test schema through the UI and adapt `CREATE DATABASE` / `USE` statements as necessary.
+สคริปต์ใช้ชื่อตารางเป็นตัวพิมพ์เล็กทั้งหมด หาก phpMyAdmin จำกัดสิทธิ์การสร้างฐานข้อมูลผ่าน SQL ให้สร้างฐานข้อมูลทดสอบที่ได้รับอนุญาตผ่านหน้าจอ แล้วปรับคำสั่ง `CREATE DATABASE` และ `USE` ให้ตรงกับชื่อฐานข้อมูลนั้น
 
-## Reports
+## รายงาน SQL
 
-| File | Business question |
+| ไฟล์ | คำถามที่รายงานตอบ |
 |---|---|
-| `01_inventory_summary.sql` | Which categories have at least two products and the highest inventory value? |
-| `02_customer_order_counts.sql` | How many orders does each customer have, including zero? |
-| `03_order_totals.sql` | What is the total merchandise value of each order? |
-| `04_customer_category_spending.sql` | Which customer/category groups have spent at least 1,000? |
-| `05_unsold_below_average.sql` | Which unsold products are priced below the overall average? |
-| `06_display_customer_history.sql` | What are all orders of customers who have ordered Display products? |
-| `07_customer_order_statistics.sql` | What are each customer's count, average, highest and lowest order values? |
-| `08_above_category_average.sql` | Which products are priced above their own category average? |
+| `01_inventory_summary.sql` | หมวดหมู่ใดมีสินค้าอย่างน้อย 2 รายการ และแต่ละหมวดมีมูลค่าสินค้าคงเหลือเท่าไรเมื่อเรียงจากมากไปน้อย |
+| `02_customer_order_counts.sql` | ลูกค้าแต่ละคนมีคำสั่งซื้อกี่รายการ รวมถึงลูกค้าที่ยังไม่มีคำสั่งซื้อ |
+| `03_order_totals.sql` | ยอดรวมค่าสินค้าของแต่ละคำสั่งซื้อเป็นเท่าไร |
+| `04_customer_category_spending.sql` | ลูกค้าคนใดมียอดซื้อในหมวดหมู่ใดตั้งแต่ 1,000 บาทขึ้นไป |
+| `05_unsold_below_average.sql` | สินค้าใดที่ไม่เคยปรากฏในคำสั่งซื้อและมีราคาต่ำกว่าราคาเฉลี่ยของสินค้าทั้งหมด |
+| `06_display_customer_history.sql` | ลูกค้าที่เคยสั่งซื้อสินค้าในหมวด `Display` มีคำสั่งซื้อทั้งหมดอะไรบ้าง |
+| `07_customer_order_statistics.sql` | ลูกค้าแต่ละคนมีคำสั่งซื้อกี่รายการ และมียอดต่อคำสั่งซื้อเฉลี่ย สูงสุด และต่ำสุดเท่าไร |
+| `08_above_category_average.sql` | สินค้าใดมีราคาสูงกว่าราคาเฉลี่ยในหมวดหมู่ของตัวเอง |
 
-## Troubleshooting
+## การตรวจสอบปัญหาข้อมูล
 
-| Scenario | Query files |
+| กรณีที่ตรวจสอบ | ไฟล์ SQL |
 |---|---|
-| Missing order lines | `01_missing_order_items.sql` |
-| Subtotal reconciliation and invalid line values | `02a_total_mismatch.sql`, `02b_invalid_line_values.sql` |
-| Repeated product lines | `03_repeated_products.sql` |
-| Negative stock | `04_negative_stock.sql` |
-| Products without order history | `05_unsold_products.sql` |
+| คำสั่งซื้อที่ไม่มีรายการสินค้า | `01_missing_order_items.sql` |
+| ยอดค่าสินค้าที่บันทึกไว้ไม่ตรงกับยอดที่คำนวณได้ และค่าผิดปกติในรายการสินค้า | `02a_total_mismatch.sql`, `02b_invalid_line_values.sql` |
+| สินค้าเดียวกันปรากฏหลายแถวในคำสั่งซื้อเดียว | `03_repeated_products.sql` |
+| จำนวนสินค้าคงเหลือติดลบ | `04_negative_stock.sql` |
+| สินค้าที่ไม่เคยปรากฏในคำสั่งซื้อ | `05_unsold_products.sql` |
 
-See [ER diagram](docs/erd.md), [incident report](docs/incident_report.md), and [local review checklist](docs/local_review_th.md).
+อ่านเพิ่มเติมได้ใน [แผนภาพความสัมพันธ์ของตาราง (ERD)](docs/erd.md), [รายงานกรณีจำลอง](docs/incident_report.md) และ [คู่มือตรวจงานก่อนสัมภาษณ์](docs/local_review_th.md)
 
-## Verification
+## การทดสอบ
 
-`python3 tests/verify_sqlite.py` runs the reporting and diagnostic queries in an in-memory SQLite database, adapting only MySQL-specific setup and transaction statements. It checks fixed expected results, baseline versus incident detection, and reset behavior. It also exports the actual compatibility-test result sets as CSV when invoked with `--export`. SQLite is a compatibility smoke test, not a substitute for MySQL testing, especially for decimal precision, SQL modes, collations and engine behavior. No MySQL server was available in the generation environment. CSV files are not screenshots of MySQL.
+คำสั่ง `python3 tests/verify_sqlite.py` รันคำสั่งทำรายงานและตรวจสอบปัญหาบนฐานข้อมูล SQLite ในหน่วยความจำ โดยปรับเฉพาะคำสั่งตั้งค่าฐานข้อมูลและจัดการธุรกรรมที่ใช้ไวยากรณ์เฉพาะของ MySQL ชุดทดสอบเปรียบเทียบผลกับค่าที่คาดไว้ ตรวจผลก่อนและหลังเพิ่มข้อมูลจำลอง และตรวจว่าการคืนค่าทำงานตามที่กำหนด เมื่อเพิ่ม `--export` สคริปต์จะส่งออกผลที่ได้จาก SQLite เป็นไฟล์ CSV
 
-## Assumptions and limitations
+ผลจาก SQLite ใช้ตรวจสอบความเข้ากันได้เบื้องต้น ส่วนความแม่นยำของเลขทศนิยม โหมด SQL การเปรียบเทียบและเรียงลำดับข้อความ (collation) และพฤติกรรมของเอนจิน ควรตรวจซ้ำบน MySQL สภาพแวดล้อมที่ใช้จัดทำโปรเจกต์ไม่มีเซิร์ฟเวอร์ MySQL ไฟล์ CSV ตัวอย่างจึงมาจากการทดสอบด้วย SQLite
 
-- All monetary values are THB merchandise subtotals; there are no taxes, discounts, delivery charges, payments, cancellations or status fields. “Purchased” means a matching order-item row exists; it does not prove payment or fulfilment.
-- Business validation for stock, quantity, price and repeated products is deliberately relaxed to demonstrate detection. Primary and foreign keys remain enforced. A real schema would enforce applicable business constraints and use authorized correction workflows.
-- Reports are designed for the clean baseline. Running them after incident seeding can produce unreliable business figures; do not use those figures as clean reports.
-- The dataset is small, no performance benchmark or production recovery capability is claimed, and root causes are hypothetical.
+## ข้อสมมติและข้อจำกัด
+
+- ยอดเงินทั้งหมดเป็นยอดค่าสินค้าหน่วยบาทก่อนค่าบริการอื่น โครงสร้างข้อมูลไม่มีภาษี ส่วนลด ค่าจัดส่ง ข้อมูลการชำระเงิน การยกเลิก หรือสถานะคำสั่งซื้อ ในรายงานนี้ การซื้อหมายถึงมีรายการสินค้านั้นในตาราง `order_items` เท่านั้น
+- ฐานข้อมูลทดสอบผ่อนปรนกฎเกี่ยวกับจำนวนคงเหลือ จำนวนที่สั่งซื้อ ราคา และรายการสินค้าซ้ำ เพื่อให้ทดลองตรวจพบปัญหาได้ โดยยังบังคับใช้คีย์หลักและคีย์นอก ระบบจริงควรบังคับใช้กฎทางธุรกิจที่เกี่ยวข้องและให้ผู้มีสิทธิ์แก้ไขข้อมูลตามขั้นตอน
+- ให้รันรายงานธุรกิจกับชุดข้อมูลปกติ เพราะข้อมูลที่เพิ่มเพื่อจำลองปัญหาอาจทำให้ยอดสรุปคลาดเคลื่อน
+- ชุดข้อมูลมีขนาดเล็กและใช้สำหรับฝึกตรวจสอบข้อมูล สาเหตุที่ระบุเป็นสมมติฐาน ขอบเขตของโปรเจกต์ครอบคลุมเฉพาะการทดสอบในฐานข้อมูลจำลอง
