@@ -1,6 +1,0 @@
-customer_id,customer_name,total_orders,average_order_amount,max_order_amount,min_order_amount
-4,Nina,2,3875.0,6300,1450
-1,John,2,3225.0,4500,1950
-2,May,1,2500.0,2500,2500
-5,Sam,1,800.0,800,800
-6,John,1,350.0,350,350
