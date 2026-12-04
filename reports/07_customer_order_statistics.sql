@@ -3,19 +3,19 @@ USE ecommerce_self_lab;
 SELECT
     c.customer_id,
     c.customer_name,
-    COUNT(*) AS total_orders,
-    ROUND(AVG(ot.order_total), 2) AS average_order_amount,
-    MAX(ot.order_total) AS max_order_amount,
-    MIN(ot.order_total) AS min_order_amount
-FROM (
-    SELECT
+    COUNT(dt.order_id) AS total_order,
+    ROUND(AVG(order_total), 2) AS Average_order_amount,
+    MAX(order_total) AS Max_order_amount,
+    MIN(order_total) AS Min_order_amount
+FROM(
+    SELECT 
         o.order_id,
         o.customer_id,
         SUM(oi.quantity * oi.unit_price) AS order_total
     FROM orders AS o
     JOIN order_items AS oi ON oi.order_id = o.order_id
     GROUP BY o.order_id, o.customer_id
-) AS ot
-JOIN customers AS c ON c.customer_id = ot.customer_id
-GROUP BY c.customer_id, c.customer_name
-ORDER BY max_order_amount DESC, c.customer_id ASC;
+) AS dt
+JOIN customers AS c ON c.customer_id = dt.customer_id
+GROUP BY c.customer_id
+ORDER BY Max_order_amount DESC , c.customer_id ASC
